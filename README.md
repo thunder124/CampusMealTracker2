@@ -13,7 +13,7 @@
 ## 2. 설치 및 실행 방법
 1. **개발 환경:** Android Studio Ladybug 이상, JDK 17, Android SDK 34+ (Min SDK 26)
 2. **설치 및 실행:**
-    - 저장소 클론: `git clone [여기에 GitHub 저장소 링크 입력]`
+    - 저장소 클론: `git clone https://github.com/thunder124/CampusMealTracker2.git
     - Android Studio에서 프로젝트를 열고 Gradle Sync 완료 후 에뮬레이터(API 30 이상 권장)에서 `Run 'app'`을 실행합니다.
     - 상단 바의 **[1달 샘플 채우기]** 버튼을 누르면 최근 30일간의 데모 식단이 자동 생성되어 분석 기능을 즉시 확인할 수 있습니다.
 3. **테스트 실행:**
