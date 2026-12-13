@@ -52,16 +52,19 @@ class CampusMealUiTest {
         // 쌀밥 검색
         composeTestRule.onNodeWithText("음식 검색").performTextInput("쌀밥")
         
-        // 검색된 리스트의 쌀밥 선택
-        composeTestRule.onNodeWithText("쌀밥").performClick()
+        // 검색된 리스트의 쌀밥 선택 (입력 필드의 '쌀밥' 텍스트와 구별하기 위해 !hasSetTextAction() 적용)
+        composeTestRule
+            .onNode(hasText("쌀밥") and !hasSetTextAction())
+            .performClick()
 
         // 섭취량 입력
         composeTestRule.onNodeWithText("섭취량 (g)").performTextClearance()
         composeTestRule.onNodeWithText("섭취량 (g)").performTextInput("200")
 
-        // 200g 입력 시 쌀밥(147kcal/100g) -> 294.0 kcal 계산 확인
+        // 200g 입력 시 쌀밥(147kcal/100g) -> 294.0 kcal 계산 확인 (스크롤 이동 후 확인)
         composeTestRule
             .onNodeWithTag("nutrient_preview_card")
+            .performScrollTo()
             .assertIsDisplayed()
         
         composeTestRule
@@ -72,7 +75,6 @@ class CampusMealUiTest {
     // 2) 테스트용 식사 추가 후 '식사 목록'에서 터치하여 상세 모달(바텀시트) 표시 검증
     @Test
     fun mealList_clickItem_opensDetailWithNutrients() {
-        // 테스트 식사 추가 (제육볶음 200g = 215kcal/100g -> 430kcal)
         runBlocking {
             val record = MealRecord(
                 id = "test_meal_1",
@@ -96,9 +98,9 @@ class CampusMealUiTest {
         // 제육볶음 텍스트가 있는 카드 클릭
         composeTestRule.onNodeWithText("제육볶음").assertIsDisplayed().performClick()
 
-        // 모달에서 상세 정보 표시되는지 확인
+        // 모달에서 상세 정보 표시되는지 확인 (onAllNodesWithText 사용)
         composeTestRule.onNodeWithText("해당 끼니 총 열량").assertIsDisplayed()
-        composeTestRule.onNodeWithText("430.0 kcal").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("430.0 kcal")[0].assertIsDisplayed()
     }
 
     // 3) 식사 분석 탭 클릭 시 최근 1달 총 칼로리 수치 및 끼니 종류(조식/중식 등) 표시 검증
@@ -126,12 +128,12 @@ class CampusMealUiTest {
 
         // 최근 30일 누적 열량 섹션 확인
         composeTestRule.onNodeWithText("최근 30일 누적 열량").assertIsDisplayed()
-        composeTestRule.onNodeWithText("150.0 kcal").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("150.0 kcal")[0].assertIsDisplayed()
 
-        // 끼니별 표시 여부 확인
-        composeTestRule.onNodeWithText("조식").assertIsDisplayed()
-        composeTestRule.onNodeWithText("중식").assertIsDisplayed()
-        composeTestRule.onNodeWithText("석식").assertIsDisplayed()
-        composeTestRule.onNodeWithText("간식/음료").assertIsDisplayed()
+        // 끼니별 표시 여부 확인 (onAllNodesWithText 및 스크롤 적용)
+        composeTestRule.onAllNodesWithText("조식")[0].performScrollTo().assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("중식")[0].performScrollTo().assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("석식")[0].performScrollTo().assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("간식/음료")[0].performScrollTo().assertIsDisplayed()
     }
 }
